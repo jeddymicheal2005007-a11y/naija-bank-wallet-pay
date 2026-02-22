@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buy Withdrawal Code - Bank Wallet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background-color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Bank Icon */
+        .bank-icon-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 25px;
+            margin-top: 20px;
+        }
+
+        .bank-icon {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #1a9c4a 0%, #158a3e 100%);
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .bank-icon svg {
+            width: 55%;
+            height: 55%;
+        }
+
+        /* Title */
+        .page-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #000;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* Timer Box */
+        .timer-box {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            border: 1px solid #e9ecef;
+        }
+
+        .timer-icon {
+            font-size: 20px;
+        }
+
+        .timer-text {
+            font-size: 16px;
+            color: #333;
+        }
+
+        .timer-countdown {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a9c4a;
+        }
+
+        /* Instruction Text */
+        .instruction {
+            font-size: 16px;
+            color: #6c757d;
+            text-align: center;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .instruction strong {
+            color: #333;
+            font-weight: 600;
+        }
+
+        /* Account Details Card */
+        .account-card {
+            width: 100%;
+            max-width: 400px;
+            background-color: #fff;
+            border: 2px solid #1a9c4a;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .account-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .account-row:last-child {
+            border-bottom: none;
+        }
+
+        .account-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #000;
+        }
+
+        .account-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .copy-btn {
+            background-color: #1a9c4a;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:active {
+            transform: scale(0.95);
+        }
+
+        .copy-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: #fff;
+        }
+
+        .amount-value {
+            color: #1a9c4a;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .upload-btn {
+            background-color: #d4edda;
+            border: 2px solid #1a9c4a;
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #1a9c4a;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .upload-btn:active {
+            transform: scale(0.98);
+        }
+
+        .upload-btn svg {
+            width: 22px;
+            height: 22px;
+            fill: #1a9c4a;
+        }
+
+        .paid-btn {
+            background-color: #adb5bd;
+            border: none;
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #fff;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .paid-btn.active {
+            background-color: #28a745;
+            cursor: not-allowed;
+        }
+
+        .paid-btn.processing {
+            background-color: #28a745;
+            cursor: not-allowed;
+        }
+
+        .paid-btn svg {
+            width: 22px;
+            height: 22px;
+            fill: #fff;
+        }
+
+        /* Spinner Animation */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        .paid-btn.processing .spinner {
+            display: inline-block;
+        }
+
+        .paid-btn.processing .btn-text {
+            display: none;
+        }
+
+        .processing-text {
+            display: none;
+        }
+
+        .paid-btn.processing .processing-text {
+            display: inline;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        .modal-container {
+            background-color: #fff;
+            border-radius: 20px;
+            padding: 35px 25px;
+            text-align: center;
+            max-width: 350px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            animation: aggressiveSlideDown 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .modal-container.closing {
+            animation: slideUpFadeOut 0.4s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
+        }
+
+        @keyframes aggressiveSlideDown {
+            0% {
+                transform: translateY(-150%);
+                opacity: 0;
+            }
+            60% {
+                transform: translateY(15px);
+                opacity: 1;
+            }
+            80% {
+                transform: translateY(-8px);
+            }
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUpFadeOut {
+            0% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px);
+                opacity: 0;
+            }
+        }
+
+        /* Warning Icon with Aggressive Wiggle Animation */
+        .warning-icon-container {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 25px;
+            position: relative;
+        }
+
+        .warning-icon {
+            width: 100%;
+            height: 100%;
+            border: 4px solid #ffc107;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: aggressiveWiggle 0.8s ease-in-out infinite;
+        }
+
+        @keyframes aggressiveWiggle {
+            0%, 100% { transform: rotate(0deg); }
+            10% { transform: rotate(-15deg); }
+            20% { transform: rotate(15deg); }
+            30% { transform: rotate(-12deg); }
+            40% { transform: rotate(12deg); }
+            50% { transform: rotate(-8deg); }
+            60% { transform: rotate(8deg); }
+            70% { transform: rotate(-4deg); }
+            80% { transform: rotate(4deg); }
+            90% { transform: rotate(-2deg); }
+        }
+
+        .warning-icon span {
+            font-size: 45px;
+            font-weight: 700;
+            color: #ffc107;
+            line-height: 1;
+        }
+
+        .modal-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 25px;
+        }
+
+        .notice-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .notice-icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .notice-icon.forbidden {
+            color: #dc3545;
+        }
+
+        .notice-icon.allowed {
+            color: #28a745;
+        }
+
+        .notice-text {
+            font-size: 15px;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        .got-it-btn {
+            background-color: #28a745;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 50px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: transform 0.2s ease;
+        }
+
+        .got-it-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .got-it-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Hidden state */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 2000;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateX(-50%) translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* File Upload Preview */
+        .upload-preview {
+            width: 100%;
+            max-width: 400px;
+            background-color: #e8f5e9;
+            border: 2px dashed #4caf50;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            text-align: center;
+            display: none;
+        }
+
+        .upload-preview.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .upload-preview img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+        }
+
+        .upload-preview-text {
+            color: #2e7d32;
+            font-size: 14px;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- Bank Icon -->
+    <div class="bank-icon-container">
+        <div class="bank-icon">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 50 17 L 19 32 L 81 32 Z" fill="#ffffff" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" />
+                <rect x="16" y="37" width="68" height="7" rx="3.5" fill="#ffffff" />
+                <rect x="20" y="46" width="9" height="24" rx="1" fill="#ffffff" />
+                <rect x="37" y="46" width="9" height="24" rx="1" fill="#ffffff" />
+                <rect x="54" y="46" width="9" height="24" rx="1" fill="#ffffff" />
+                <rect x="71" y="46" width="9" height="24" rx="1" fill="#ffffff" />
+                <rect x="16" y="72" width="68" height="7" rx="3.5" fill="#ffffff" />
+                <rect x="10" y="81" width="80" height="9" rx="4.5" fill="#ffffff" />
+            </svg>
+        </div>
+    </div>
+
+    <!-- Page Title -->
+    <h1 class="page-title">Buy Withdrawal Code</h1>
+
+    <!-- Timer Box -->
+    <div class="timer-box">
+        <span class="timer-icon">⏰</span>
+        <span class="timer-text">Complete payment within</span>
+        <span class="timer-countdown" id="countdown">07:00</span>
+    </div>
+
+    <!-- Instruction -->
+    <p class="instruction">
+        Transfer <strong>₦5,500</strong> to the account below to get your withdrawal code.
+    </p>
+
+    <!-- Account Details Card -->
+    <div class="account-card">
+        <div class="account-row">
+            <span class="account-label">Acc No</span>
+            <div class="account-value">
+                <span id="accountNumber">0493443148</span>
+                <button class="copy-btn" onclick="copyAccount()">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                    </svg>
+                    Copy
+                </button>
+            </div>
+        </div>
+        <div class="account-row">
+            <span class="account-label">Bank</span>
+            <span class="account-value">Smart cash PSB</span>
+        </div>
+        <div class="account-row">
+            <span class="account-label">Name</span>
+            <span class="account-value" style="text-transform: uppercase;">Jeddy Micheal</span>
+        </div>
+        <div class="account-row">
+            <span class="account-label">Amount</span>
+            <span class="account-value amount-value">₦5,500</span>
+        </div>
+    </div>
+
+    <!-- Upload Preview -->
+    <div class="upload-preview" id="uploadPreview">
+        <img id="previewImage" src="" alt="Receipt Preview">
+        <p class="upload-preview-text">Receipt uploaded successfully!</p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleFileUpload(event)">
+        <button class="upload-btn" onclick="triggerFileUpload()">
+            <svg viewBox="0 0 24 24">
+                <path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/>
+            </svg>
+            Upload Payment Receipt
+        </button>
+        <button class="paid-btn" id="paidBtn" onclick="handlePaidClick()">
+            <svg class="btn-icon" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+            </svg>
+            <div class="spinner"></div>
+            <span class="btn-text">I Have Paid</span>
+            <span class="processing-text">Confirming your payment, please wait...</span>
+        </button>
+    </div>
+
+    <!-- Important Notice Modal -->
+    <div class="modal-overlay" id="noticeModal">
+        <div class="modal-container" id="modalContent">
+            <div class="warning-icon-container">
+                <div class="warning-icon">
+                    <span>!</span>
+                </div>
+            </div>
+            <h2 class="modal-title">Important Notice</h2>
+            
+            <div class="notice-item">
+                <svg class="notice-icon forbidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                </svg>
+                <span class="notice-text">Do not use Opay or Palmpay for transfers.</span>
+            </div>
+            
+            <div class="notice-item">
+                <svg class="notice-icon allowed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                <span class="notice-text">Use other banks like GTBank, Access, Zenith, etc.</span>
+            </div>
+            
+            <button class="got-it-btn" onclick="closeModal()">Got It</button>
+        </div>
+    </div>
+
+    <script>
+        let isUploaded = false;
+
+        // Timer functionality - 7 minutes countdown
+        let timeRemaining = 7 * 60; // 7 minutes in seconds
+        
+        function updateTimer() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            const display = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('countdown').textContent = display;
+            
+            if (timeRemaining > 0) {
+                timeRemaining--;
+            } else {
+                clearInterval(timerInterval);
+                document.getElementById('countdown').textContent = "00:00";
+            }
+        }
+        
+        const timerInterval = setInterval(updateTimer, 1000);
+        updateTimer(); // Initial call
+
+        // Copy account number function
+        function copyAccount() {
+            const accountNumber = document.getElementById('accountNumber').textContent;
+            navigator.clipboard.writeText(accountNumber).then(() => {
+                showToast('Account number copied!');
+                const btn = document.querySelector('.copy-btn');
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = `
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                    </svg>
+                    Copied
+                `;
+                btn.style.backgroundColor = '#218838';
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                    btn.style.backgroundColor = '#1a9c4a';
+                }, 2000);
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = accountNumber;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast('Account number copied!');
+            });
+        }
+
+        // Toast notification
+        function showToast(message) {
+            const existingToast = document.querySelector('.toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+            
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        // File upload functions
+        function triggerFileUpload() {
+            document.getElementById('fileInput').click();
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('uploadPreview');
+                    const previewImage = document.getElementById('previewImage');
+                    previewImage.src = e.target.result;
+                    preview.classList.add('show');
+                    
+                    // Enable and turn the paid button green
+                    const paidBtn = document.getElementById('paidBtn');
+                    paidBtn.classList.add('active');
+                    isUploaded = true;
+                    
+                    showToast('Receipt uploaded! Click "I Have Paid" to proceed');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Handle I Have Paid button
+        function handlePaidClick() {
+            if (!isUploaded) {
+                showToast('Please upload payment receipt first');
+                return;
+            }
+
+            const paidBtn = document.getElementById('paidBtn');
+            
+            // Add processing state
+            paidBtn.classList.add('processing');
+            paidBtn.classList.remove('active');
+            
+            // Simulate processing delay then redirect to failed.html
+            setTimeout(() => {
+                window.location.href = 'failed.html';
+            }, 3000); // 3 seconds delay for the processing animation
+        }
+
+        // Modal functions
+        function closeModal() {
+            const modal = document.getElementById('noticeModal');
+            const modalContent = document.getElementById('modalContent');
+            
+            modalContent.classList.add('closing');
+            
+            setTimeout(() => {
+                modal.style.animation = 'fadeOut 0.3s ease forwards';
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    modal.style.animation = '';
+                    modalContent.classList.remove('closing');
+                }, 300);
+            }, 400);
+        }
+
+        // Show modal immediately on page load
+        window.addEventListener('load', () => {
+            document.getElementById('noticeModal').classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>

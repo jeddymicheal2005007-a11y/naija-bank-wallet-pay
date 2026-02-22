@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Withdraw Code</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .bank-icon {
+            width: 100px;
+            height: 100px;
+            background-color: #1a9e40;
+            border-radius: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(26, 158, 64, 0.3);
+        }
+
+        .bank-icon svg {
+            width: 58%;
+            height: 58%;
+        }
+
+        .title {
+            color: #000000;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 40px;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        .code-display {
+            width: 100%;
+            height: 70px;
+            border: 2px solid #1a9e40;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            background-color: #ffffff;
+            cursor: text;
+            position: relative;
+        }
+
+        .code-display:focus-within {
+            border-color: #158a3e;
+            box-shadow: 0 0 0 4px rgba(26, 158, 64, 0.1);
+        }
+
+        .code-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: #e5e5e5;
+            transition: all 0.2s ease;
+        }
+
+        .code-dot.filled {
+            background-color: #000000;
+        }
+
+        .hidden-input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: text;
+        }
+
+        .keypad {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .key {
+            aspect-ratio: 1.4;
+            background-color: #1a9e40;
+            border: none;
+            border-radius: 16px;
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 10px rgba(26, 158, 64, 0.3);
+        }
+
+        .key:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 5px rgba(26, 158, 64, 0.3);
+        }
+
+        .key.delete {
+            font-size: 28px;
+        }
+
+        .key.check {
+            font-size: 28px;
+        }
+
+        .buy-code-btn {
+            width: 100%;
+            padding: 20px;
+            background-color: #1a9e40;
+            color: #ffffff;
+            border: none;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(26, 158, 64, 0.4);
+        }
+
+        .buy-code-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Processing Overlay */
+        .processing-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 2000;
+        }
+
+        .processing-overlay.active {
+            display: flex;
+        }
+
+        .processing-spinner {
+            width: 80px;
+            height: 80px;
+            position: relative;
+        }
+
+        .processing-spinner::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 6px solid #e5e5e5;
+            border-top-color: #1a9e40;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .processing-text {
+            margin-top: 20px;
+            color: #000000;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        /* Error Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background-color: #ffffff;
+            border-radius: 20px;
+            padding: 40px 30px;
+            width: 90%;
+            max-width: 320px;
+            text-align: center;
+            animation: modalPopIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes modalPopIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.5) translateY(50px);
+            }
+            70% {
+                transform: scale(1.05) translateY(-10px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Invalid Code Modal - Red X */
+        .modal-icon-invalid {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            border: 4px solid #ef4444;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: iconScaleIn 0.5s ease 0.2s both;
+        }
+
+        .modal-icon-invalid::before {
+            content: '✕';
+            font-size: 40px;
+            color: #ef4444;
+            font-weight: bold;
+            animation: xMarkIn 0.4s ease 0.4s both;
+        }
+
+        @keyframes iconScaleIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes xMarkIn {
+            0% {
+                transform: scale(0) rotate(-45deg);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        /* Incomplete Code Modal - Orange ! */
+        .modal-icon-incomplete {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            border: 4px solid #f97316;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: iconScaleIn 0.5s ease 0.2s both;
+        }
+
+        .modal-icon-incomplete::before {
+            content: '!';
+            font-size: 48px;
+            color: #f97316;
+            font-weight: bold;
+            animation: exclamationIn 0.4s ease 0.4s both;
+        }
+
+        @keyframes exclamationIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.3);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 15px;
+            animation: textSlideUp 0.4s ease 0.3s both;
+        }
+
+        @keyframes textSlideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-text {
+            font-size: 16px;
+            color: #6b7280;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            animation: textSlideUp 0.4s ease 0.4s both;
+        }
+
+        .modal-btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: textSlideUp 0.4s ease 0.5s both;
+        }
+
+        .btn-invalid {
+            background-color: #22c55e;
+            color: white;
+        }
+
+        .btn-invalid:hover {
+            background-color: #16a34a;
+            transform: translateY(-2px);
+        }
+
+        .btn-incomplete {
+            background-color: #22c55e;
+            color: white;
+        }
+
+        .btn-incomplete:hover {
+            background-color: #16a34a;
+            transform: translateY(-2px);
+        }
+
+        /* Shake animation for error feedback */
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="bank-icon">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 50 17 L 19 32 L 81 32 Z" fill="#ffffff" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" />
+                <rect x="16" y="37" width="68" height="7" rx="3.5" fill="#ffffff" />
+                <rect x="20" y="46" width="9" height="24" rx="1" fill="#ffffff" />
+                <rect x="37" y="46" width="9" height="24" rx="1" fill="#ffffff" />
+                <rect x="54" y="46" width="9" height="24" rx="1" fill="#ffffff" />
+                <rect x="71" y="46" width="9" height="24" rx="1" fill="#ffffff" />
+                <rect x="16" y="72" width="68" height="7" rx="3.5" fill="#ffffff" />
+                <rect x="10" y="81" width="80" height="9" rx="4.5" fill="#ffffff" />
+            </svg>
+        </div>
+
+        <h1 class="title">Enter Your WITHDRAW CODE</h1>
+
+        <div class="code-display" id="codeDisplay" onclick="focusInput()">
+            <input type="text" class="hidden-input" id="hiddenInput" maxlength="6" inputmode="numeric" pattern="[0-9]*">
+            <div class="code-dot" id="dot1"></div>
+            <div class="code-dot" id="dot2"></div>
+            <div class="code-dot" id="dot3"></div>
+            <div class="code-dot" id="dot4"></div>
+            <div class="code-dot" id="dot5"></div>
+            <div class="code-dot" id="dot6"></div>
+        </div>
+
+        <div class="keypad">
+            <button class="key" onclick="addDigit('1')">1</button>
+            <button class="key" onclick="addDigit('2')">2</button>
+            <button class="key" onclick="addDigit('3')">3</button>
+            <button class="key" onclick="addDigit('4')">4</button>
+            <button class="key" onclick="addDigit('5')">5</button>
+            <button class="key" onclick="addDigit('6')">6</button>
+            <button class="key" onclick="addDigit('7')">7</button>
+            <button class="key" onclick="addDigit('8')">8</button>
+            <button class="key" onclick="addDigit('9')">9</button>
+            <button class="key delete" onclick="deleteDigit()">×</button>
+            <button class="key" onclick="addDigit('0')">0</button>
+            <button class="key check" onclick="checkCode()">✓</button>
+        </div>
+
+        <button class="buy-code-btn" onclick="buyCode()">Buy Code</button>
+    </div>
+
+    <!-- Processing Overlay -->
+    <div class="processing-overlay" id="processingOverlay">
+        <div class="processing-spinner"></div>
+        <div class="processing-text">Processing...</div>
+    </div>
+
+    <!-- Invalid Code Modal -->
+    <div class="modal-overlay" id="invalidModal">
+        <div class="modal">
+            <div class="modal-icon-invalid"></div>
+            <h2 class="modal-title">Invalid Code</h2>
+            <p class="modal-text">Your withdraw code is incorrect. Please buy a new code.</p>
+            <button class="modal-btn btn-invalid" onclick="buyCode()">Buy Code</button>
+        </div>
+    </div>
+
+    <!-- Incomplete Code Modal -->
+    <div class="modal-overlay" id="incompleteModal">
+        <div class="modal">
+            <div class="modal-icon-incomplete"></div>
+            <h2 class="modal-title">Incomplete Code</h2>
+            <p class="modal-text">Please enter your full 6-digit code.</p>
+            <button class="modal-btn btn-incomplete" onclick="closeIncompleteModal()">OK</button>
+        </div>
+    </div>
+
+    <script>
+        let currentCode = '';
+        const maxDigits = 6;
+        let isProcessing = false;
+
+        const hiddenInput = document.getElementById('hiddenInput');
+        const codeDisplay = document.getElementById('codeDisplay');
+
+        function focusInput() {
+            hiddenInput.focus();
+        }
+
+        function updateDisplay() {
+            for (let i = 1; i <= maxDigits; i++) {
+                const dot = document.getElementById('dot' + i);
+                if (i <= currentCode.length) {
+                    dot.classList.add('filled');
+                } else {
+                    dot.classList.remove('filled');
+                }
+            }
+        }
+
+        function addDigit(digit) {
+            if (isProcessing) return;
+            
+            if (currentCode.length < maxDigits) {
+                currentCode += digit;
+                hiddenInput.value = currentCode;
+                updateDisplay();
+            }
+        }
+
+        function deleteDigit() {
+            if (isProcessing) return;
+            
+            if (currentCode.length > 0) {
+                currentCode = currentCode.slice(0, -1);
+                hiddenInput.value = currentCode;
+                updateDisplay();
+            }
+        }
+
+        function checkCode() {
+            if (isProcessing) return;
+            
+            if (currentCode.length < maxDigits) {
+                // Show incomplete code modal
+                showIncompleteModal();
+            } else {
+                // Process the code
+                processCode();
+            }
+        }
+
+        function processCode() {
+            isProcessing = true;
+            
+            // Show processing overlay
+            document.getElementById('processingOverlay').classList.add('active');
+            
+            // Simulate processing delay then show invalid code error
+            setTimeout(() => {
+                document.getElementById('processingOverlay').classList.remove('active');
+                showInvalidModal();
+                isProcessing = false;
+            }, 3500);
+        }
+
+        function showInvalidModal() {
+            const modal = document.getElementById('invalidModal');
+            modal.classList.add('active');
+            
+            // Reset code after showing error
+            currentCode = '';
+            hiddenInput.value = '';
+            updateDisplay();
+        }
+
+        function closeInvalidModal() {
+            document.getElementById('invalidModal').classList.remove('active');
+            buyCode();
+        }
+
+        function showIncompleteModal() {
+            const modal = document.getElementById('incompleteModal');
+            modal.classList.add('active');
+            
+            // Add shake effect to code display
+            codeDisplay.classList.add('shake');
+            setTimeout(() => {
+                codeDisplay.classList.remove('shake');
+            }, 500);
+        }
+
+        function closeIncompleteModal() {
+            document.getElementById('incompleteModal').classList.remove('active');
+            focusInput();
+        }
+
+        function buyCode() {
+            window.location.href = 'transfer details.html';
+        }
+
+        // Handle paste events
+        hiddenInput.addEventListener('paste', function(e) {
+            e.preventDefault();
+            if (isProcessing) return;
+            
+            const pastedData = (e.clipboardData || window.clipboardData).getData('text');
+            const numericData = pastedData.replace(/\D/g, '').slice(0, maxDigits);
+            
+            if (numericData) {
+                currentCode = numericData;
+                hiddenInput.value = currentCode;
+                updateDisplay();
+                
+                // Auto process if 6 digits pasted
+                if (currentCode.length === maxDigits) {
+                    setTimeout(() => {
+                        processCode();
+                    }, 200);
+                }
+            }
+        });
+
+        // Handle keyboard input
+        hiddenInput.addEventListener('input', function(e) {
+            if (isProcessing) return;
+            
+            const value = this.value.replace(/\D/g, '').slice(0, maxDigits);
+            currentCode = value;
+            this.value = currentCode;
+            updateDisplay();
+        });
+
+        // Prevent form submission on enter
+        hiddenInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                checkCode();
+            }
+        });
+
+        // Close modals when tapping anywhere on the screen
+        document.getElementById('invalidModal').addEventListener('click', function(e) {
+            closeInvalidModal();
+        });
+
+        document.getElementById('incompleteModal').addEventListener('click', function(e) {
+            closeIncompleteModal();
+        });
+
+        // Prevent modal content clicks from closing the modal
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        });
+    </script>
+</body>
+</html>

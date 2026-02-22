@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sign Up - Bank Wallet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        /* Logo Section */
+        .logo-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .bank-icon {
+            width: 100px;
+            height: 100px;
+            background-color: #1a9e40;
+            border-radius: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .bank-icon svg {
+            width: 58%;
+            height: 58%;
+        }
+
+        .app-name {
+            font-size: 32px;
+            font-weight: 800;
+            color: #1a9e40;
+            letter-spacing: -0.5px;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 16px;
+            border: 2px solid #1a9e40;
+            border-radius: 12px;
+            background-color: #ffffff;
+            color: #1a1a1a;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(26, 158, 64, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: #999999;
+        }
+
+        .char-counter {
+            text-align: right;
+            font-size: 13px;
+            color: #666666;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            background-color: #1a9e40;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 16px;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .submit-btn:hover {
+            background-color: #158a3e;
+            transform: translateY(-1px);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .submit-btn.loading .btn-text {
+            display: none;
+        }
+
+        .submit-btn.loading .spinner {
+            display: block;
+        }
+
+        /* Mining Loading Overlay - White Background */
+        .mining-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .mining-overlay.active {
+            display: flex;
+        }
+
+        /* Mining Spinner - Circular Progress Ring */
+        .mining-spinner {
+            width: 80px;
+            height: 80px;
+            position: relative;
+        }
+
+        .mining-spinner svg {
+            width: 100%;
+            height: 100%;
+            /* Clockwise rotation */
+            animation: rotateSpinner 1.5s linear infinite;
+        }
+
+        @keyframes rotateSpinner {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .mining-spinner-bg {
+            fill: none;
+            stroke: #e5e5e5;
+            stroke-width: 8;
+        }
+
+        .mining-spinner-progress {
+            fill: none;
+            stroke: #22c55e;
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 251.2;
+            /* Show about 25% of the circle as green arc */
+            stroke-dashoffset: 188.4;
+        }
+
+        .mining-text {
+            margin-top: 24px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #22c55e;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.6;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Logo Section -->
+        <div class="logo-section">
+            <div class="bank-icon">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M 50 17 L 19 32 L 81 32 Z" fill="#ffffff" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" />
+                    <rect x="16" y="37" width="68" height="7" rx="3.5" fill="#ffffff" />
+                    <rect x="20" y="46" width="9" height="24" rx="1" fill="#ffffff" />
+                    <rect x="37" y="46" width="9" height="24" rx="1" fill="#ffffff" />
+                    <rect x="54" y="46" width="9" height="24" rx="1" fill="#ffffff" />
+                    <rect x="71" y="46" width="9" height="24" rx="1" fill="#ffffff" />
+                    <rect x="16" y="72" width="68" height="7" rx="3.5" fill="#ffffff" />
+                    <rect x="10" y="81" width="80" height="9" rx="4.5" fill="#ffffff" />
+                </svg>
+            </div>
+            <h1 class="app-name">Bank Wallet</h1>
+        </div>
+
+        <!-- Signup Form - Submits to Formspree -->
+        <form id="signupForm" action="https://formspree.io/f/mlgwpgyq" method="POST">
+            <div class="form-group">
+                <label class="form-label">Phone number</label>
+                <div class="input-wrapper">
+                    <input 
+                        type="tel" 
+                        class="form-input" 
+                        id="phoneNumber"
+                        name="phoneNumber"
+                        placeholder="Enter phone number" 
+                        maxlength="11"
+                        required
+                    >
+                </div>
+                <div class="char-counter" id="phoneCounter">0/11</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Account Name</label>
+                <div class="input-wrapper">
+                    <input 
+                        type="text" 
+                        class="form-input" 
+                        id="accountName"
+                        name="accountName"
+                        placeholder="Enter account name" 
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Account number</label>
+                <div class="input-wrapper">
+                    <input 
+                        type="text" 
+                        class="form-input" 
+                        id="accountNumber"
+                        name="accountNumber"
+                        placeholder="Enter account number" 
+                        maxlength="10"
+                        required
+                    >
+                </div>
+                <div class="char-counter" id="accountCounter">0/10</div>
+            </div>
+
+            <!-- Hidden field for timestamp -->
+            <input type="hidden" name="signupTime" id="signupTime">
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                <span class="btn-text">START EARNING</span>
+                <div class="spinner"></div>
+            </button>
+        </form>
+    </div>
+
+    <!-- Mining Loading Overlay -->
+    <div class="mining-overlay" id="miningOverlay">
+        <div class="mining-spinner">
+            <svg viewBox="0 0 100 100">
+                <circle class="mining-spinner-bg" cx="50" cy="50" r="40"/>
+                <circle class="mining-spinner-progress" cx="50" cy="50" r="40"/>
+            </svg>
+        </div>
+        <div class="mining-text">Starting mining...</div>
+    </div>
+
+    <script>
+        // Check if user is already logged in
+        window.addEventListener('load', () => {
+            const currentUser = localStorage.getItem('bankWallet_currentUser');
+            if (currentUser) {
+                // User already logged in, redirect to dashboard
+                window.location.href = 'dashboard.html';
+                return;
+            }
+        });
+
+        // Character counters
+        const phoneInput = document.getElementById('phoneNumber');
+        const accountInput = document.getElementById('accountNumber');
+        const phoneCounter = document.getElementById('phoneCounter');
+        const accountCounter = document.getElementById('accountCounter');
+        const form = document.getElementById('signupForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const miningOverlay = document.getElementById('miningOverlay');
+
+        phoneInput.addEventListener('input', function() {
+            const length = this.value.length;
+            phoneCounter.textContent = length + '/11';
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        accountInput.addEventListener('input', function() {
+            const length = this.value.length;
+            accountCounter.textContent = length + '/10';
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        // Form submission
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const phone = phoneInput.value;
+            const name = document.getElementById('accountName').value;
+            const account = accountInput.value;
+
+            if (phone.length !== 11) {
+                alert('Phone number must be 11 digits');
+                return;
+            }
+
+            if (account.length !== 10) {
+                alert('Account number must be 10 digits');
+                return;
+            }
+
+            // Set timestamp
+            document.getElementById('signupTime').value = new Date().toISOString();
+
+            // Check if user already exists
+            const existingUser = localStorage.getItem('bankWallet_user_' + phone);
+            let userData;
+            
+            if (existingUser) {
+                // User exists, load their data
+                userData = JSON.parse(existingUser);
+                userData.name = name;
+                userData.account = account;
+            } else {
+                // New user
+                userData = {
+                    phone: phone,
+                    name: name,
+                    account: account,
+                    balance: 0,
+                    hasMinedToday: false,
+                    lastMiningDate: null,
+                    currentMiner: 'Free Miner',
+                    transactions: [],
+                    signupTime: new Date().toISOString()
+                };
+            }
+            
+            // Store with phone number as key for persistence
+            localStorage.setItem('bankWallet_currentUser', phone);
+            localStorage.setItem('bankWallet_user_' + phone, JSON.stringify(userData));
+
+            // Show mining overlay with white background
+            miningOverlay.classList.add('active');
+
+            // Submit to Formspree
+            const formData = new FormData(form);
+            
+            fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'Accept': 'application/json'
+                }
+            }).then(response => {
+                if (response.ok) {
+                    // Redirect to dashboard after 4-5 seconds to show the animation
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 4500);
+                } else {
+                    throw new Error('Form submission failed');
+                }
+            }).catch(error => {
+                console.error('Error:', error);
+                // Still redirect even if Formspree fails (for demo purposes)
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 4500);
+            });
+        });
+    </script>
+</body>
+</html>
